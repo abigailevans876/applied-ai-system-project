@@ -17,17 +17,17 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-Explain your design in plain language.
+Real-world services such as Spotify and YouTube Music learn from signals like likes, skips, plays, replays, and playlist additions. Collaborative filtering uses patterns in what many users listen to (including users with similar behavior), while content-based filtering compares a song's attributes with a listener's preferences. Large services can combine both approaches. This simulator will prioritize content-based matching so its recommendations are easy to explain. The catalog now has 18 songs; the eight additions introduce folk, reggae, metal, country, funk, classical, house, and blues, as well as moods not in the starter catalog.
 
-Some prompts to answer:
+### Features and Algorithm Recipe
 
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
-
-You can include a simple diagram or bullet list if helpful.
+- **`Song`:** `id`, `title`, `artist`, `genre`, `mood`, `energy`, `tempo_bpm`, `valence`, `danceability`, and `acousticness` (the attributes available in `data/songs.csv`).
+- **Example `UserProfile` dictionary:** `{"genre": "rock", "mood": "intense", "energy": 0.82, "tempo_bpm": 140, "valence": 0.55, "danceability": 0.65, "acousticness": 0.20}`. Likes and skips can be tracked separately as feedback or used to exclude songs the listener has already heard.
+- **Profile critique:** the genre and mood targets make intense rock distinct from chill lofi, and energy/tempo targets reinforce that contrast. Exact category matches can make a profile too narrow if they are used as hard filters, so this recipe scores every song instead; a different genre with a similar sound can still rank well. Energy and valence help describe intensity and positivity, but they do not capture every listener's idea of a musical "vibe." Tempo, danceability, acousticness, and the categorical labels add context, and personal listening feedback would be needed to refine the profile.
+- **Scoring one song:** add **2 points** for an exact genre match and **1 point** for an exact mood match. For each numeric feature, calculate similarity as `max(0, 1 - abs(song_value - target_value) / feature_range)`. The range is 1 for energy, valence, danceability, and acousticness, and 200 BPM for tempo. Add **2 × energy similarity**, plus **0.5 × similarity** each for tempo, valence, danceability, and acousticness when the profile includes those preferences. This rewards closeness rather than merely high or low values, keeps genre more influential than mood, and lets audio-feature similarity distinguish songs within and across genres.
+- **Ranking a list:** score every song in the CSV, use Python's `sorted()` to return a new list ordered by score from highest to lowest (breaking ties by title), and return the top `k` without changing the catalog's order. Unlike `.sort()`, which sorts a list in place, `sorted()` leaves its input unchanged. Scoring evaluates one song against a profile; ranking compares those scores to produce an ordered list.
+- **Data flow:** `Input (UserProfile preferences) → Process (read and score each Song) → Sort scores → Output (top-k recommendations)`.
+- **Expected bias:** the 2-point genre bonus can over-prioritize genre and hide a great mood match in another genre. Exact labels can also oversimplify artists and listeners, while this small, hand-created catalog and its audio-feature values may not represent the full range of music or how people experience it.
 
 ---
 
@@ -68,15 +68,27 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Sample Recommendation Output
 
-Paste a sample of your recommender's output here as a text block so a reader can see what it produces:
+Output from `python -m src.main`:
 
 ```
-# e.g.:
-# User profile: genre=indie, mood=chill, energy=low
-# Recommendations:
-#   1. ...
-#   2. ...
-#   3. ...
+Loaded songs: 18
+
+Top recommendations:
+
+Sunrise City - Score: 4.96
+Because: genre match (+2.0); mood match (+1.0); energy similarity (+1.96)
+
+Gym Hero - Score: 3.74
+Because: genre match (+2.0); energy similarity (+1.74)
+
+Rooftop Lights - Score: 2.92
+Because: mood match (+1.0); energy similarity (+1.92)
+
+Pocket Parade - Score: 1.98
+Because: energy similarity (+1.98)
+
+Night Drive Loop - Score: 1.90
+Because: energy similarity (+1.90)
 ```
 
 **Screenshot or video** *(optional)*: <!-- Insert a screenshot or demo video link here -->
@@ -117,6 +129,3 @@ Write 1 to 2 paragraphs here about what you learned:
 
 - about how recommenders turn data into predictions
 - about where bias or unfairness could show up in systems like this
-
-
-

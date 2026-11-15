@@ -1,4 +1,11 @@
-from src.recommender import Song, UserProfile, Recommender
+from src.recommender import (
+    Recommender,
+    Song,
+    UserProfile,
+    load_songs,
+    recommend_songs,
+    score_song,
+)
 
 def make_small_recommender() -> Recommender:
     songs = [
@@ -59,3 +66,50 @@ def test_explain_recommendation_returns_non_empty_string():
     explanation = rec.explain_recommendation(user, song)
     assert isinstance(explanation, str)
     assert explanation.strip() != ""
+
+
+def test_load_songs_converts_numeric_values():
+    songs = load_songs("data/songs.csv")
+
+    assert len(songs) == 18
+    assert isinstance(songs[0]["id"], int)
+    assert isinstance(songs[0]["tempo_bpm"], int)
+    assert isinstance(songs[0]["energy"], float)
+
+
+def test_score_song_returns_points_and_explanations():
+    songs = load_songs("data/songs.csv")
+    score, reasons = score_song(
+        {"genre": "pop", "mood": "happy", "energy": 0.8},
+        songs[0],
+    )
+
+    assert score == 4.96
+    assert reasons == [
+        "genre match (+2.0)",
+        "mood match (+1.0)",
+        "energy similarity (+1.96)",
+    ]
+
+
+def test_recommend_songs_ranks_top_k_without_mutating_catalog():
+    songs = load_songs("data/songs.csv")
+    original_order = [song["id"] for song in songs]
+    recommendations = recommend_songs(
+        {"genre": "pop", "mood": "happy", "energy": 0.8},
+        songs,
+        k=5,
+    )
+
+    assert [result[0]["title"] for result in recommendations] == [
+        "Sunrise City",
+        "Gym Hero",
+        "Rooftop Lights",
+        "Pocket Parade",
+        "Night Drive Loop",
+    ]
+    assert all(
+        recommendations[index][1] >= recommendations[index + 1][1]
+        for index in range(len(recommendations) - 1)
+    )
+    assert [song["id"] for song in songs] == original_order
