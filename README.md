@@ -97,23 +97,15 @@ Because: energy similarity (+1.90)
 
 ## Experiments You Tried
 
-Use this section to document the experiments you ran. For example:
+I compared High-Energy Pop, Chill Lofi, Deep Intense Rock, and a conflicting pop/sad profile. Their top songs changed with the preferences: *Sunrise City* led for pop, *Library Rain* for lofi, and *Storm Runner* for rock. The pop/sad profile still ranked upbeat pop songs highly because no song in the catalog has a sad mood, and the genre and energy bonuses are positive rather than penalties for a mismatch.
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+I also tried halving the genre bonus from 2 points to 1 and doubling the energy weight from 2 to 4. Energetic songs outside the preferred genre became more competitive, while matching genre mattered less. Lofi songs still ranked strongly for the Chill Lofi profile because they matched both genre and mood. The experiment showed that weights change the order, but cannot make up for missing songs or moods.
 
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
-
-Examples:
-
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
+The recommender uses a small catalog of 18 hand-created songs, so it cannot represent the range of music or listeners. It compares simple labels and audio features; it does not understand lyrics, cultural context, or a listener's personal meaning of a song. Exact genre matches and energy similarity can outweigh mood, and a missing mood does not subtract points, as the pop/sad profile showed. Recommendations may therefore repeat familiar styles or seem wrong for mixed or unusual preferences. The system has no real listening history or feedback to learn from users.
 
 You will go deeper on this in your model card.
 
