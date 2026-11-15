@@ -1,111 +1,41 @@
-# 🎧 Model Card: Music Recommender Simulation
+# Model Card: VibeFinder
 
-## 1. Model Name  
+## 1. Model Name
 
-Give your model a short, descriptive name.  
-Example: **VibeFinder 1.0**  
+**VibeFinder 1.0**
 
----
+## 2. Goal / Task
 
-## 2. Intended Use  
+VibeFinder ranks songs by how well their labels and energy match a user's preferences. It suggests a top-five list from a small catalog. It does not predict whether someone will truly like a song.
 
-Describe what your recommender is designed to do and who it is for. 
+## 3. Data Used
 
-Prompts:  
+The catalog contains 18 hand-created songs. Each song has a title, artist, genre, mood, energy, tempo, valence, danceability, and acousticness. The current command-line profiles use genre, mood, and energy. The catalog is small and does not include real listening history, likes, skips, lyrics, or user feedback.
 
-- What kind of recommendations does it generate  
-- What assumptions does it make about the user  
-- Is this for real users or classroom exploration  
+## 4. Algorithm Summary
 
----
+The system gives 2 points for an exact genre match and 1 point for an exact mood match. It also gives up to 2 points for energy close to the user's target. The closer the energy values are, the more points the song gets. Other numeric features can add smaller similarity bonuses when a profile includes them. Finally, the system sorts songs from highest score to lowest and returns the top five.
 
-## 3. How the Model Works  
+## 5. Observed Behavior / Biases
 
-Explain your scoring approach in simple language.  
+Genre and energy can outweigh a mood that does not match. For example, the conflicting profile asks for pop and a sad mood, but there are no sad songs in the catalog. It still ranks *Gym Hero* and *Sunrise City* highly because they match pop and have high energy. The sample catalog also has more songs in some genres and moods than others, so a listener's options depend on what was included. Song labels are simplified and may not capture how different people hear the same music.
 
-Prompts:  
+## 6. Evaluation Process
 
-- What features of each song are used (genre, energy, mood, etc.)  
-- What user preferences are considered  
-- How does the model turn those into a score  
-- What changes did you make from the starter logic  
+I ran four profiles: High-Energy Pop, Chill Lofi, Deep Intense Rock, and Conflicting Mood. I compared their top-five lists and checked the scores and explanations printed by the program. High-Energy Pop put *Sunrise City* first, while Chill Lofi put *Library Rain* first. That change makes sense because the profiles favor different genres, moods, and energy levels. Deep Intense Rock put *Storm Runner* first, while the conflicting pop-and-sad profile put *Gym Hero* first. That was a useful surprise: because no sad song exists, the missing mood match does not subtract points, so pop and energy still determine the ranking.
 
-Avoid code here. Pretend you are explaining the idea to a friend who does not program.
+I also tried an experimental scoring calculation that halved the genre bonus and doubled the energy weight. Energetic songs from other genres became more competitive for the pop profile. The lofi profile still favored its matching lofi songs, since they matched both genre and mood. This showed that changing weights changes the ranking, but does not solve gaps in the catalog.
 
----
+## 7. Intended Use and Non-Intended Use
 
-## 4. Data  
+VibeFinder is for learning how a simple, explainable recommender scores and ranks songs. It is not designed for real streaming decisions, clinical or emotional advice, or claims about what a person will enjoy. It has too few songs and no real listener data to make reliable personal predictions.
 
-Describe the dataset the model uses.  
+## 8. Ideas for Improvement
 
-Prompts:  
+- Add more songs and a wider range of genres and moods, including moods missing from the current catalog.
+- Collect optional likes and skips so a listener's feedback can improve their profile.
+- Add a diversity rule so the top results do not all come from one genre or sound.
 
-- How many songs are in the catalog  
-- What genres or moods are represented  
-- Did you add or remove data  
-- Are there parts of musical taste missing in the dataset  
+## 9. Personal Reflection
 
----
-
-## 5. Strengths  
-
-Where does your system seem to work well  
-
-Prompts:  
-
-- User types for which it gives reasonable results  
-- Any patterns you think your scoring captures correctly  
-- Cases where the recommendations matched your intuition  
-
----
-
-## 6. Limitations and Bias 
-
-Where the system struggles or behaves unfairly. 
-
-Prompts:  
-
-- Features it does not consider  
-- Genres or moods that are underrepresented  
-- Cases where the system overfits to one preference  
-- Ways the scoring might unintentionally favor some users  
-
----
-
-## 7. Evaluation  
-
-How you checked whether the recommender behaved as expected. 
-
-Prompts:  
-
-- Which user profiles you tested  
-- What you looked for in the recommendations  
-- What surprised you  
-- Any simple tests or comparisons you ran  
-
-No need for numeric metrics unless you created some.
-
----
-
-## 8. Future Work  
-
-Ideas for how you would improve the model next.  
-
-Prompts:  
-
-- Additional features or preferences  
-- Better ways to explain recommendations  
-- Improving diversity among the top results  
-- Handling more complex user tastes  
-
----
-
-## 9. Personal Reflection  
-
-A few sentences about your experience.  
-
-Prompts:  
-
-- What you learned about recommender systems  
-- Something unexpected or interesting you discovered  
-- How this changed the way you think about music recommendation apps  
+My biggest learning moment was seeing that a clear scoring formula can create believable recommendations, but can also behave unexpectedly when a profile asks for a mood missing from the catalog. AI tools helped me implement and explain the scoring process. I still needed to run the program and check its actual output, because the documented behavior and the weights need to match the code. I was surprised that a simple combination of genre, mood, and energy could feel personalized, even though it does not understand music or a listener. If I continued the project, I would add more representative songs and use likes and skips to learn from real feedback.
