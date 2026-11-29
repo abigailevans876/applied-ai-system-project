@@ -1,41 +1,35 @@
 # Model Card: VibeFinder
 
-## 1. Model Name
+## Model and Intended Purpose
 
-**VibeFinder 1.0**
+VibeFinder is a deterministic, content-based music recommender. It scores a local catalog of 18 songs against genre, mood, and numeric audio-feature preferences, then returns a ranked list with explanations. It is an educational recommender, not a generative AI model or a predictor of a person's actual enjoyment.
 
-## 2. Goal / Task
+## Data and Method
 
-VibeFinder ranks songs by how well their labels and energy match a user's preferences. It suggests a top-five list from a small catalog. It does not predict whether someone will truly like a song.
+The catalog is a small, hand-created CSV with genre, mood, energy, tempo, valence, danceability, and acousticness fields. Exact genre matches add 2 points and exact mood matches add 1 point. Numeric feature similarities contribute weighted points when the corresponding preference is provided. Results are ordered by score, with title as a tie-breaker.
 
-## 3. Data Used
+## Limitations and Biases
 
-The catalog contains 18 hand-created songs. Each song has a title, artist, genre, mood, energy, tempo, valence, danceability, and acousticness. The current command-line profiles use genre, mood, and energy. The catalog is small and does not include real listening history, likes, skips, lyrics, or user feedback.
+- Eighteen synthetic songs cannot represent the breadth of music, genres, cultures, or listeners.
+- Genre and mood labels are simplified and may not reflect how a listener interprets a song.
+- Genre and energy bonuses can outweigh other aspects; absent moods do not subtract points, so the system can still recommend upbeat pop when a profile requests a sad mood.
+- There is no user history, feedback loop, lyrics understanding, cultural context, or learned personalization.
+- The evaluation checks expected software behavior, not whether users enjoy or find the recommendations relevant.
 
-## 4. Algorithm Summary
+## Misuse and Mitigations
 
-The system gives 2 points for an exact genre match and 1 point for an exact mood match. It also gives up to 2 points for energy close to the user's target. The closer the energy values are, the more points the song gets. Other numeric features can add smaller similarity bonuses when a profile includes them. Finally, the system sorts songs from highest score to lowest and returns the top five.
+The system could be misrepresented as a reliable measure of a listener's identity or emotional state, or its toy rankings could be used to make consequential decisions. It is not designed for those uses. Keep it framed as a small educational demo, do not infer sensitive traits from preferences, and do not use its output for high-impact decisions. The local synthetic catalog and transparent scoring reduce privacy and opacity risks but do not make its recommendations universally valid.
 
-## 5. Observed Behavior / Biases
+## Reliability Evaluation and What Surprised Me
 
-Genre and energy can outweigh a mood that does not match. For example, the conflicting profile asks for pop and a sad mood, but there are no sad songs in the catalog. It still ranks *Gym Hero* and *Sunrise City* highly because they match pop and have high energy. The sample catalog also has more songs in some genres and moods than others, so a listener's options depend on what was included. Song labels are simplified and may not capture how different people hear the same music.
+Run `python -m src.evaluate` for six deterministic checks and `python -m pytest -q` for regression tests. At the time of this documentation, the evaluation harness passes 6/6 checks and pytest passes 6 tests. The harness verifies three known profile rankings, graceful handling of an unavailable requested mood, an empty result for `k=0`, and preservation of catalog order.
 
-## 6. Evaluation Process
+The most revealing result is the conflicting pop-and-sad profile: it still ranks upbeat pop highly because the catalog has no sad songs and the scoring rules do not penalize a missing mood match. This confirmed that passing deterministic tests cannot establish subjective quality or compensate for gaps in data.
 
-I ran four profiles: High-Energy Pop, Chill Lofi, Deep Intense Rock, and Conflicting Mood. I compared their top-five lists and checked the scores and explanations printed by the program. High-Energy Pop put *Sunrise City* first, while Chill Lofi put *Library Rain* first. That change makes sense because the profiles favor different genres, moods, and energy levels. Deep Intense Rock put *Storm Runner* first, while the conflicting pop-and-sad profile put *Gym Hero* first. That was a useful surprise: because no sad song exists, the missing mood match does not subtract points, so pop and energy still determine the ranking.
+## AI Collaboration Reflection
 
-I also tried an experimental scoring calculation that halved the genre bonus and doubled the energy weight. Energetic songs from other genres became more competitive for the pop profile. The lofi profile still favored its matching lofi songs, since they matched both genre and mood. This showed that changing weights changes the ranking, but does not solve gaps in the catalog.
+I used an AI coding assistant to help turn the project requirements into focused implementation and documentation work. I accepted its suggestion to add a deterministic evaluation harness around the existing recommender because it tests real rankings and edge cases without changing the project's central design. I did not accept its initial approach of editing the original starter checkout before the required repository setup; I corrected the sequence, set up the dedicated clone, and applied the changes there instead. The final code and sample outputs should be checked against the actual repository and test commands rather than treated as correct solely because an AI assistant proposed them.
 
-## 7. Intended Use and Non-Intended Use
+## Intended Use
 
-VibeFinder is for learning how a simple, explainable recommender scores and ranks songs. It is not designed for real streaming decisions, clinical or emotional advice, or claims about what a person will enjoy. It has too few songs and no real listener data to make reliable personal predictions.
-
-## 8. Ideas for Improvement
-
-- Add more songs and a wider range of genres and moods, including moods missing from the current catalog.
-- Collect optional likes and skips so a listener's feedback can improve their profile.
-- Add a diversity rule so the top results do not all come from one genre or sound.
-
-## 9. Personal Reflection
-
-My biggest learning moment was seeing that a clear scoring formula can create believable recommendations, but can also behave unexpectedly when a profile asks for a mood missing from the catalog. AI tools helped me implement and explain the scoring process. I still needed to run the program and check its actual output, because the documented behavior and the weights need to match the code. I was surprised that a simple combination of genre, mood, and energy could feel personalized, even though it does not understand music or a listener. If I continued the project, I would add more representative songs and use likes and skips to learn from real feedback.
+Use VibeFinder to explore explainable ranking, feature weights, and software reliability testing. Do not treat it as a production streaming recommender, a psychological assessment, or a claim about what any person should listen to.

@@ -1,0 +1,17 @@
+flowchart LR
+    H[Human chooses a preference profile] --> P[Profile: genre, mood, energy]
+    P --> R[Content-based recommender]
+    C[(18-song CSV catalog)] --> R
+    R --> S[Feature scoring and ranking]
+    S --> O[Top recommendations with score explanations]
+    O --> H
+
+    subgraph Reliability
+        E[Evaluation harness] --> X[Expected rankings and guardrail checks]
+        T[pytest regression suite]
+    end
+    C --> E
+    P --> E
+    R --> E
+    T --> R
+    X --> H
