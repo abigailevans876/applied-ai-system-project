@@ -117,4 +117,4 @@ See [model_card.md](model_card.md) for limitations and biases, misuse prevention
 
 ## Presentation
 
-A timed 5–7 minute walkthrough with speaker notes is available in [presentation.md](presentation.md). A Loom recording is optional.
+A timed 5–7 minute presentation outline with speaker notes is available in [presentation.md](presentation.md).
