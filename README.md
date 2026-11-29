@@ -105,6 +105,16 @@ The automated suite has **6 tests**, including the original recommender coverage
 
 This project demonstrates how a transparent scoring rule can produce useful, inspectable recommendations while still encoding assumptions through its weights and catalog. Testing concrete cases made missing catalog coverage and the difference between stable software behavior and subjective recommendation quality especially clear.
 
+## Portfolio
+
+**Code:** [VibeFinder on GitHub](https://github.com/abigailevans876/applied-ai-system-project)
+
+**What this project says about me as an AI engineer:** I value AI systems that make their outputs understandable and test their behavior instead of relying on a convincing demo alone. I kept this recommender lightweight and reproducible, and I documented where its small catalog and scoring assumptions can lead to poor recommendations. That reflects a practical approach to building AI: make the system useful, inspectable, and honest about its limits.
+
 ## Responsible AI Reflection
 
 See [model_card.md](model_card.md) for limitations and biases, misuse prevention, reliability observations, and AI-collaboration decisions.
+
+## Presentation
+
+A timed 5–7 minute walkthrough with speaker notes is available in [presentation.md](presentation.md). A Loom recording is optional.
